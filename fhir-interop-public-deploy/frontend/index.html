@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>醫療資料互通 Demo（獨立前端版）</title>
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--ink:#17262b;--mute:#5d6f74;--line:#d5dfdd;--teal:#0f766e;--tealbg:#e1f2ef;--ok:#15803d;--bad:#b91c1c;--badbg:#fde8e8;--warn:#92400e;--red:#b91c1c;--redbg:#fde8e8;--amb:#92400e;--ambbg:#fdf0dc;--bdA:#cfe0fb;--bdAt:#1e40af;--bdB:#e5d8f7;--bdBt:#5b21b6}
+@media (prefers-color-scheme:dark){:root{--bg:#10191b;--card:#172326;--ink:#e6efee;--mute:#92a6a9;--line:#2b3d40;--teal:#4fd1c0;--tealbg:#17383a;--ok:#4ade80;--bad:#f87171;--badbg:#3b1d1d;--warn:#fbbf24;--red:#f87171;--redbg:#3b1d1d;--amb:#fbbf24;--ambbg:#3d2a14;--bdA:#2b4a7a;--bdAt:#bcd4ff;--bdB:#4a3470;--bdBt:#e0ccff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 10px;padding-left:10px;border-left:4px solid var(--teal)}
+.sub{color:var(--mute);margin:0 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+label{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}
+input[type=number],input[type=text],select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=number]{width:88px}
+input[type=text]{width:290px}
+button{font:inherit;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#fff;padding:7px 16px;border-radius:6px}
+@media (prefers-color-scheme:dark){button{color:#0b1a1b}}
+button.ghost{background:transparent;color:var(--teal);padding:4px 10px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}}
+.cols h3{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
+pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font:12.5px/1.5 ui-monospace,Consolas,monospace;max-height:260px}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.sum{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--tealbg);font-weight:700;margin-bottom:10px}
+.sum.fail{background:var(--badbg);color:var(--bad)}
+.note{color:var(--warn);font-size:13px}
+.lock{color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h3{font-size:15px;margin:0 0 8px}
+.alert{border-left:4px solid;border-radius:6px;padding:9px 12px;margin-bottom:10px}
+.alert.red{border-color:var(--red);background:var(--redbg)}.alert.amb{border-color:var(--amb);background:var(--ambbg)}
+.alert b.t{display:block}
+.bd{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700}
+.bdA{background:var(--bdA);color:var(--bdAt)}.bdB{background:var(--bdB);color:var(--bdBt)}
+.pname{font-size:20px;font-weight:700;margin-right:10px}
+#log{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:13px}
+.api-tag{font-size:12px;color:var(--teal);background:var(--tealbg);padding:2px 8px;border-radius:6px;margin-left:8px;font-weight:500}
+.conn-ok{color:var(--ok);font-size:13px;font-weight:700}
+.conn-bad{color:var(--bad);font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>醫療資料互通 Demo <span class="api-tag">前後端分離架構</span></h1>
+<p class="sub">前端可獨立部署於 GitHub Pages / Vercel 或本機靜態伺服器，透過 CORS 跨網域呼叫遠端或本機後端 REST API。</p>
+
+<section>
+<div class="bar" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--line)">
+<label>後端 API 網址 <input type="text" id="apiBase" placeholder="http://localhost:3000"></label>
+<button class="ghost" id="saveApi">套用並測試連線</button>
+<span id="connStatus"></span>
+</div>
+<div class="bar">
+<label>病人數 <input type="number" id="n" min="1" value="5"></label>
+<label><input type="checkbox" id="edge" checked> 加入邊界與隨機錯誤案例（缺 Profile、病歷號 slice 錯誤、無效日期、性別異常）</label>
+<label>B 院日期解讀
+<select id="fmt"><option value="dmy">日/月/年（正確）</option><option value="mdy">月/日/年（錯誤示範）</option></select></label>
+<button id="go">呼叫後端產生並轉換</button>
+</div>
+</section>
+
+<section>
+<h2>① 兩家醫院的原始資料</h2>
+<div class="cols">
+<div><h3>A 院：CSV</h3><pre id="rawA"></pre></div>
+<div><h3>B 院：JSON</h3><pre id="rawB"></pre></div>
+</div>
+<p class="note" id="amb"></p>
+</section>
+
+<section>
+<h2>② 轉換成 TW Core FHIR（R4，TW Core IG 1.0.0）</h2>
+<p class="note">輸出已宣告 TW Core 的 Patient、Observation Laboratory Result、MedicationRequest、AllergyIntolerance Profile。下載 JSON 後，可用官方 FHIR Validator 載入 TW Core 套件驗證。</p>
+<div class="bar">
+<label>查看病人 <select id="pick"></select></label>
+<button class="ghost" id="dlA">下載 A 院 FHIR JSON</button>
+<button class="ghost" id="dlB">下載 B 院 FHIR JSON</button>
+</div>
+<div class="cols" style="margin-top:10px">
+<div><h3>由 A 院轉出</h3><pre id="fhirA"></pre></div>
+<div><h3>由 B 院轉出</h3><pre id="fhirB"></pre></div>
+</div>
+</section>
+
+<section>
+<h2>③ TW Core 結構檢查（後端驗證結果）</h2>
+<div class="sum" id="twsum"></div>
+<p class="note">檢查項目取自 TW Core 1.0.0 Patient Profile 的必填規定（identifier、病歷號 slice、姓名、性別、出生日期）及 Observation 的基本結構。</p>
+<div class="table"><table id="twtbl"></table></div>
+</section>
+
+<section>
+<h2>④ 轉換正確性測試（後端測試結果）</h2>
+<div class="sum" id="sum"></div>
+<div class="table"><table id="tests"></table></div>
+</section>
+
+<section>
+<h2>⑤ 跨院臨床檢視（後端權限控管與稽核）</h2>
+<div class="bar">
+<label>登入身分 <select id="role"><option value="doctor">醫師（陳醫師）</option><option value="patient">病人本人</option><option value="guest">訪客</option></select></label>
+<label>病人 <select id="vpick"></select></label>
+<label><input type="checkbox" id="consent"> 病人已同意授權調閱</label>
+</div>
+<div id="view" style="margin-top:12px"></div>
+<ol id="log"></ol>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const badge = x => `<span class="bd bd${x}">${x} 院</span>`;
+const age = d => {
+  const t = new Date(), b = new Date(d + 'T00:00:00');
+  let a = t.getFullYear() - b.getFullYear();
+  if (t < new Date(t.getFullYear(), b.getMonth(), b.getDate())) a--;
+  return a;
+};
+
+// 支援網址參數 ?api=https://xxx.onrender.com 或 localStorage 記憶後端位址
+const urlParams = new URLSearchParams(window.location.search);
+let API_BASE = (urlParams.get('api') || localStorage.getItem('FHIR_API_BASE') || 'http://localhost:3000').replace(/\/$/, '');
+$('apiBase').value = API_BASE;
+
+async function checkHealth() {
+  const st = $('connStatus');
+  st.className = 'lock';
+  st.textContent = '連線檢查中...';
+  try {
+    const res = await fetch(`${API_BASE}/api/health`);
+    if (!res.ok) throw new Error();
+    st.className = 'conn-ok';
+    st.textContent = `● 已連線 (${API_BASE})`;
+    return true;
+  } catch {
+    st.className = 'conn-bad';
+    st.textContent = `● 無法連線至 ${API_BASE}（請確認後端已啟動或網址正確）`;
+    return false;
+  }
+}
+
+$('saveApi').onclick = async () => {
+  API_BASE = ($('apiBase').value.trim() || 'http://localhost:3000').replace(/\/$/, '');
+  $('apiBase').value = API_BASE;
+  localStorage.setItem('FHIR_API_BASE', API_BASE);
+  if (await checkHealth()) run();
+};
+
+async function run() {
+  const btn = $('go');
+  btn.disabled = true;
+  btn.textContent = '產生與轉換中...';
+
+  try {
+    const n = Math.max(1, Math.floor(+$('n').value || 5));
+    $('n').value = n;
+
+    const res = await fetch(`${API_BASE}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        n,
+        edge: $('edge').checked,
+        fmt: $('fmt').value
+      })
+    });
+    const data = await res.json();
+
+    $('rawA').textContent = data.rawTextA;
+    $('rawB').textContent = JSON.stringify(data.rawJsonB, null, 1);
+    $('amb').textContent = data.ambCount
+      ? `有 ${data.ambCount} 位病人的 B 院日期（日≤12）可被讀成日/月或月/日，這類資料必須先約定格式。`
+      : '';
+
+    const opts = data.patients.map((p, i) => `<option value="${i}">${p.id} ${p.name}</option>`).join('');
+    $('pick').innerHTML = opts;
+    $('vpick').innerHTML = opts;
+
+    renderTw(data.twValidation);
+    renderTests(data.tests);
+    await Promise.all([showFhir(), renderView()]);
+  } catch (err) {
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '呼叫後端產生並轉換';
+  }
+}
+
+async function showFhir() {
+  const i = +$('pick').value || 0;
+  const res = await fetch(`${API_BASE}/api/fhir/${i}`);
+  if (!res.ok) return;
+  const data = await res.json();
+  $('fhirA').textContent = JSON.stringify(data.bundleA, null, 1);
+  $('fhirB').textContent = JSON.stringify(data.bundleB, null, 1);
+}
+
+function renderTw(tw) {
+  const s2 = $('twsum');
+  s2.textContent = `符合 ${tw.okCount} / ${tw.total} 份 Bundle`;
+  s2.className = 'sum' + (tw.okCount < tw.total ? ' fail' : '');
+
+  const cell = errs => errs.length
+    ? `<td class="bad">${errs.join('；')}</td>`
+    : '<td class="ok">通過</td>';
+
+  const rows = tw.rows.map(r => `<tr><td>${r.id}</td><td>${r.name}</td>${cell(r.errA)}${cell(r.errB)}</tr>`);
+  $('twtbl').innerHTML = '<tr><th>編號</th><th>姓名</th><th>A 院輸出</th><th>B 院輸出</th></tr>' + rows.join('');
+}
+
+function renderTests(tests) {
+  const s = $('sum');
+  s.textContent = `通過 ${tests.passCount} / ${tests.total}`;
+  s.className = 'sum' + (tests.passCount < tests.total ? ' fail' : '');
+
+  const mk = v => `<td class="${v ? 'ok' : 'bad'}">${v ? '通過' : '失敗'}</td>`;
+  const rows = tests.rows.map(r =>
+    `<tr><td>${r.id}</td><td>${r.name}</td><td>${r.birth}</td><td>${r.gender}</td>${mk(r.okA)}${mk(r.okB)}${mk(r.okClin)}${mk(r.okAll)}</tr>`
+  );
+  $('tests').innerHTML = '<tr><th>編號</th><th>姓名</th><th>標準答案：出生日期</th><th>性別</th><th>A 院轉換</th><th>B 院轉換</th><th>臨床資料與警示</th><th>全部通過</th></tr>' + rows.join('');
+}
+
+async function renderView() {
+  const res = await fetch(`${API_BASE}/api/clinical-view`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      index: +$('vpick').value || 0,
+      role: $('role').value,
+      consent: $('consent').checked
+    })
+  });
+  const data = await res.json();
+  const box = $('view');
+
+  $('log').innerHTML = (data.logs || []).map(l => `<li>${l}</li>`).join('');
+
+  if (data.locked) {
+    box.innerHTML = `<p class="lock">${data.message}</p>`;
+    return;
+  }
+
+  const pt = data.patient;
+  const c = data.clinical;
+  const g = { male: '男', female: '女' }[pt.gender] || '不明';
+  const src = [...new Set([].concat(c.L, c.M, c.G).map(x => x.s))].sort().map(badge).join(' ');
+
+  let h = `<div class="card"><span class="pname">${pt.name}</span><span class="lock">${g}・${pt.birthDate}（${age(pt.birthDate)} 歲）　資料來源：</span>${src}</div>`;
+
+  if (data.role === 'doctor') {
+    h += c.alerts.map(a => {
+      if (a.type === 'red') {
+        return `<div class="alert red"><b class="t">${a.title}</b>${badge(a.allergySrc)} 記錄對 ${a.allergyName} 過敏（${a.reaction}），但 ${badge(a.medSrc)} 於 ${a.medDate} 有開立 ${a.medGen}（同成分或同類藥）。請與病人確認後再決定用藥。</div>`;
+      }
+      const list = a.items.map(m => `${badge(m.src)} ${m.name}`).join('、');
+      return `<div class="alert amb"><b class="t">${a.title}</b>${list} 是同一成分，請避免重複開立。</div>`;
+    }).join('');
+  } else {
+    h += '<p class="note">臨床警示僅提供給醫師。</p>';
+  }
+
+  let diff = '';
+  if (c.L.length > 1) {
+    const d = +(c.L[0].v - c.L[1].v).toFixed(1);
+    diff = `<p class="lock">與前一次相比：${d > 0 ? '上升 ' : d < 0 ? '下降 ' : '持平 '}${Math.abs(d)}</p>`;
+  }
+
+  h += `<div class="cols"><div class="card"><h3>檢驗：HbA1c(%)</h3><div class="table"><table><tr><th>日期</th><th>數值</th><th>來源</th></tr>${c.L.map(x => `<tr><td>${x.d}</td><td>${x.v}</td><td>${badge(x.s)}</td></tr>`).join('')}</table></div>${diff}</div>`;
+  h += `<div class="card"><h3>過敏</h3>${c.G.length ? `<table>${c.G.map(x => `<tr><td>${x.name}（${x.rx}）</td><td>${badge(x.s)} ${x.d}</td></tr>`).join('')}</table>` : '<p class="lock">無紀錄</p>'}</div></div>`;
+  h += `<div class="card"><h3>用藥紀錄</h3><div class="table"><table><tr><th>藥品</th><th>劑量</th><th>日期</th><th>來源</th></tr>${c.M.map(x => `<tr><td>${x.name}</td><td>${x.dose}</td><td>${x.d}</td><td>${badge(x.s)}</td></tr>`).join('') || '<tr><td colspan="4" class="lock">無紀錄</td></tr>'}</table></div></div>`;
+
+  box.innerHTML = h;
+}
+
+$('go').onclick = run;
+$('dlA').onclick = () => { window.location.href = `${API_BASE}/api/download/A`; };
+$('dlB').onclick = () => { window.location.href = `${API_BASE}/api/download/B`; };
+$('pick').onchange = showFhir;
+$('consent').onchange = renderView;
+$('role').onchange = renderView;
+$('vpick').onchange = renderView;
+
+(async () => {
+  if (await checkHealth()) run();
+})();
+</script>
+</body>
+</html>
