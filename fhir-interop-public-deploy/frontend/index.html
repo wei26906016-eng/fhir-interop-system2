@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>醫療資料互通 Demo（獨立前端版）</title>
+<title>MediShare 醫療資料共享系統 Demo</title>
 <style>
-:root{--bg:#f6f8f7;--card:#fff;--ink:#17262b;--mute:#5d6f74;--line:#d5dfdd;--teal:#0f766e;--tealbg:#e1f2ef;--ok:#15803d;--bad:#b91c1c;--badbg:#fde8e8;--warn:#92400e;--red:#b91c1c;--redbg:#fde8e8;--amb:#92400e;--ambbg:#fdf0dc;--bdA:#cfe0fb;--bdAt:#1e40af;--bdB:#e5d8f7;--bdBt:#5b21b6}
-@media (prefers-color-scheme:dark){:root{--bg:#10191b;--card:#172326;--ink:#e6efee;--mute:#92a6a9;--line:#2b3d40;--teal:#4fd1c0;--tealbg:#17383a;--ok:#4ade80;--bad:#f87171;--badbg:#3b1d1d;--warn:#fbbf24;--red:#f87171;--redbg:#3b1d1d;--amb:#fbbf24;--ambbg:#3d2a14;--bdA:#2b4a7a;--bdAt:#bcd4ff;--bdB:#4a3470;--bdBt:#e0ccff}}
+:root{--bg:#f6f8f7;--card:#fff;--ink:#17262b;--mute:#5d6f74;--line:#d5dfdd;--teal:#0f766e;--tealbg:#e1f2ef;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fde8e8;--warn:#92400e;--red:#b91c1c;--redbg:#fde8e8;--amb:#92400e;--ambbg:#fdf0dc;--bdA:#cfe0fb;--bdAt:#1e40af;--bdB:#e5d8f7;--bdBt:#5b21b6}
+@media (prefers-color-scheme:dark){:root{--bg:#10191b;--card:#172326;--ink:#e6efee;--mute:#92a6a9;--line:#2b3d40;--teal:#4fd1c0;--tealbg:#17383a;--ok:#4ade80;--okbg:#143824;--bad:#f87171;--badbg:#3b1d1d;--warn:#fbbf24;--red:#f87171;--redbg:#3b1d1d;--amb:#fbbf24;--ambbg:#3d2a14;--bdA:#2b4a7a;--bdAt:#bcd4ff;--bdB:#4a3470;--bdBt:#e0ccff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
@@ -14,16 +14,18 @@ h1{font-size:26px;margin:0 0 4px}
 h2{font-size:17px;margin:0 0 10px;padding-left:10px;border-left:4px solid var(--teal)}
 .sub{color:var(--mute);margin:0 0 20px}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
-.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 label{display:inline-flex;gap:6px;align-items:center;color:var(--mute)}
-input[type=number],input[type=text],select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=number],input[type=text],select,textarea{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 input[type=number]{width:88px}
-input[type=text]{width:290px}
-button{font:inherit;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#fff;padding:7px 16px;border-radius:6px}
+input[type=text]{width:310px}
+textarea{width:100%;min-height:115px;font:12.5px/1.5 ui-monospace,Consolas,monospace;margin-top:10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:#fff;padding:7px 15px;border-radius:6px}
 @media (prefers-color-scheme:dark){button{color:#0b1a1b}}
-button.ghost{background:transparent;color:var(--teal);padding:4px 10px}
+button.ghost{background:transparent;color:var(--teal);padding:5px 11px;font-size:13.5px}
+button.danger-btn{background:transparent;border-color:var(--bad);color:var(--bad);padding:5px 11px;font-size:13.5px}
 button:disabled{opacity:.5;cursor:not-allowed}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:720px){.cols{grid-template-columns:1fr}}
 .cols h3{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:600}
@@ -41,6 +43,7 @@ th{color:var(--mute);font-weight:600}
 .card h3{font-size:15px;margin:0 0 8px}
 .alert{border-left:4px solid;border-radius:6px;padding:9px 12px;margin-bottom:10px}
 .alert.red{border-color:var(--red);background:var(--redbg)}.alert.amb{border-color:var(--amb);background:var(--ambbg)}
+.alert.okbox{border-color:var(--ok);background:var(--okbg)}
 .alert b.t{display:block}
 .bd{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700}
 .bdA{background:var(--bdA);color:var(--bdAt)}.bdB{background:var(--bdB);color:var(--bdBt)}
@@ -49,17 +52,21 @@ th{color:var(--mute);font-weight:600}
 .api-tag{font-size:12px;color:var(--teal);background:var(--tealbg);padding:2px 8px;border-radius:6px;margin-left:8px;font-weight:500}
 .conn-ok{color:var(--ok);font-size:13px;font-weight:700}
 .conn-bad{color:var(--bad);font-size:13px;font-weight:700}
+.sub-box{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.sub-title{font-size:15px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+.uid-pill{display:inline-block;margin-top:4px;font:12px/1.4 ui-monospace,Consolas,monospace;padding:2px 8px;border-radius:5px;background:rgba(0,0,0,0.06);color:var(--ink)}
+@media (prefers-color-scheme:dark){.uid-pill{background:rgba(255,255,255,0.08)}}
 </style>
 </head>
 <body>
 <main>
-<h1>醫療資料互通 Demo <span class="api-tag">前後端分離架構</span></h1>
-<p class="sub">前端可獨立部署於 GitHub Pages / Vercel 或本機靜態伺服器，透過 CORS 跨網域呼叫遠端或本機後端 REST API。</p>
+<h1>MediShare 醫療資料共享系統 <span class="api-tag">前後端分離＋前置攔截檢核</span></h1>
+<p class="sub">前端部署於 GitHub Pages，自動連線 Render 雲端 Python 後端 API，內建資料對錯檢核與錯誤檔攔截機制。</p>
 
 <section>
 <div class="bar" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--line)">
-<label>後端 API 網址 <input type="text" id="apiBase" placeholder="https://wei26906016-eng.github.io/fhir-interop-system2/fhir-interop-public-deploy/frontend/"></label>
-<button class="ghost" id="saveApi">套用並測試連線</button>
+<label>後端 API 網址 <input type="text" id="apiBase" value="https://fhir-interop-system2.onrender.com"></label>
+<button class="ghost" id="saveApi">重新測試連線</button>
 <span id="connStatus"></span>
 </div>
 <div class="bar">
@@ -82,7 +89,7 @@ th{color:var(--mute);font-weight:600}
 
 <section>
 <h2>② 轉換成 TW Core FHIR（R4，TW Core IG 1.0.0）</h2>
-<p class="note">輸出已宣告 TW Core 的 Patient、Observation Laboratory Result、MedicationRequest、AllergyIntolerance Profile。下載 JSON 後，可用官方 FHIR Validator 載入 TW Core 套件驗證。</p>
+<p class="note">輸出已宣告 TW Core 的 Patient、Observation Laboratory Result、MedicationRequest、AllergyIntolerance Profile（資源 ID 採 GUID / urn:uuid，病歷號保留於 identifier）。</p>
 <div class="bar">
 <label>查看病人 <select id="pick"></select></label>
 <button class="ghost" id="dlA">下載 A 院 FHIR JSON</button>
@@ -95,10 +102,30 @@ th{color:var(--mute);font-weight:600}
 </section>
 
 <section>
-<h2>③ TW Core 結構檢查（後端驗證結果）</h2>
+<h2>③ TW Core 結構檢查與錯誤檔攔截（資料對錯檢核）</h2>
 <div class="sum" id="twsum"></div>
-<p class="note">檢查項目取自 TW Core 1.0.0 Patient Profile 的必填規定（identifier、病歷號 slice、姓名、性別、出生日期）及 Observation 的基本結構。</p>
 <div class="table"><table id="twtbl"></table></div>
+
+<div class="sub-box">
+<div class="sub-title">▶ 外部檔案抓取前置攔截測試（發現錯誤檔直接退回）</div>
+<p class="note" style="margin:0 0 10px">模擬系統抓取外部醫院上傳的 CSV / FHIR Bundle 檔案時，逐筆檢查所有資源與病人 reference 對應；只要任一筆有錯，整份檔案退回（HTTP 422）並列出全部錯誤。</p>
+<div class="bar">
+<button class="ghost" id="presetOk">正常檔（A 院 CSV）</button>
+<button class="ghost" id="presetOkBundle">正常多筆 FHIR Bundle</button>
+<button class="danger-btn" id="presetBadDate">錯誤檔 1：無效日期（2月30日）</button>
+<button class="danger-btn" id="presetBadProf">錯誤檔 2：第二筆病人有錯</button>
+<button class="danger-btn" id="presetBadGender">錯誤檔 3：非標準性別代碼</button>
+<button class="danger-btn" id="presetBadRef">錯誤檔 4：reference 對不上病人</button>
+<label class="ghost" style="border:1px solid var(--line);padding:4px 10px;border-radius:6px;cursor:pointer">
+上傳本機檔 (.csv / .json) <input type="file" id="filePicker" accept=".csv,.json,.txt" style="display:none">
+</label>
+</div>
+<textarea id="uploadBox" placeholder="貼上外部醫院 CSV 或 FHIR JSON 內容，或點擊上方按鈕測試..."></textarea>
+<div class="bar" style="margin-top:10px">
+<button id="btnValidateUpload">送出抓取並檢查對錯</button>
+</div>
+<div id="uploadResult" style="margin-top:12px"></div>
+</div>
 </section>
 
 <section>
@@ -129,32 +156,200 @@ const age = d => {
   return a;
 };
 
-// 支援網址參數 ?api=https://xxx.onrender.com 或 localStorage 記憶後端位址
+const DEFAULT_RENDER_URL = 'https://fhir-interop-system2.onrender.com';
 const urlParams = new URLSearchParams(window.location.search);
-let API_BASE = (urlParams.get('api') || localStorage.getItem('FHIR_API_BASE') || 'http://localhost:3000').replace(/\/$/, '');
+let API_BASE = (urlParams.get('api') || DEFAULT_RENDER_URL).replace(/\/$/, '');
 $('apiBase').value = API_BASE;
+
+// 前置檢核測試範例
+const SAMPLE_OK = 'A09999,林怡君,1998/05/12,1,Glucose,96,mg/dL';
+const SAMPLE_BAD_DATE = 'A09998,張建宏,1995/02/30,0,Glucose,110,mg/dL';
+const SAMPLE_BAD_GENDER = 'A09997,陳雅婷,1992/08/19,M,Glucose,105,mg/dL';
+
+const SAMPLE_OK_BUNDLE = JSON.stringify({
+  resourceType: 'Bundle',
+  type: 'collection',
+  entry: [
+    {
+      fullUrl: 'urn:uuid:11111111-1111-4111-8111-111111111111',
+      resource: {
+        resourceType: 'Patient',
+        id: '11111111-1111-4111-8111-111111111111',
+        meta: { profile: ['https://twcore.mohw.gov.tw/ig/twcore/StructureDefinition/Patient-twcore'] },
+        identifier: [{ use: 'official', type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'MR' }] }, system: 'https://example.org/mrn', value: 'A88001' }],
+        name: [{ use: 'usual', text: '林怡君' }],
+        gender: 'female',
+        birthDate: '1998-05-12'
+      }
+    },
+    {
+      fullUrl: 'urn:uuid:22222222-2222-4222-8222-222222222222',
+      resource: {
+        resourceType: 'MedicationRequest',
+        id: '22222222-2222-4222-8222-222222222222',
+        meta: { profile: ['https://twcore.mohw.gov.tw/ig/twcore/StructureDefinition/MedicationRequest-twcore'] },
+        status: 'active',
+        intent: 'order',
+        medicationCodeableConcept: { coding: [{ system: 'http://www.whocc.no/atc', code: 'A10BA02', display: 'Metformin' }], text: 'Metformin' },
+        subject: { reference: 'urn:uuid:11111111-1111-4111-8111-111111111111' },
+        authoredOn: '2026-09-12'
+      }
+    },
+    {
+      fullUrl: 'urn:uuid:33333333-3333-4333-8333-333333333333',
+      resource: {
+        resourceType: 'AllergyIntolerance',
+        id: '33333333-3333-4333-8333-333333333333',
+        meta: { profile: ['https://twcore.mohw.gov.tw/ig/twcore/StructureDefinition/AllergyIntolerance-twcore'] },
+        code: { coding: [{ system: 'http://www.whocc.no/atc', code: 'J01C', display: 'Penicillins' }], text: 'Penicillin' },
+        patient: { reference: 'urn:uuid:11111111-1111-4111-8111-111111111111' },
+        recordedDate: '2026-10-05'
+      }
+    }
+  ]
+}, null, 2);
+
+const SAMPLE_BAD_SECOND_PATIENT = JSON.stringify({
+  resourceType: 'Bundle',
+  type: 'collection',
+  entry: [
+    {
+      fullUrl: 'urn:uuid:11111111-1111-4111-8111-111111111111',
+      resource: {
+        resourceType: 'Patient',
+        id: '11111111-1111-4111-8111-111111111111',
+        meta: { profile: ['https://twcore.mohw.gov.tw/ig/twcore/StructureDefinition/Patient-twcore'] },
+        identifier: [{ use: 'official', type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'MR' }] }, system: 'https://example.org/mrn', value: 'B99901' }],
+        name: [{ use: 'usual', text: '王小明（正常第一筆）' }],
+        gender: 'male',
+        birthDate: '2000-02-01'
+      }
+    },
+    {
+      fullUrl: 'urn:uuid:99999999-9999-4999-8999-999999999999',
+      resource: {
+        resourceType: 'Patient',
+        id: '99999999-9999-4999-8999-999999999999',
+        meta: { profile: [] },
+        identifier: [{ use: 'official', type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'MR' }] }, system: 'https://example.org/mrn', value: 'B99902' }],
+        name: [{ use: 'usual', text: '黃家豪（異常第二筆）' }],
+        gender: 'M',
+        birthDate: '1988-02-30'
+      }
+    }
+  ]
+}, null, 2);
+
+const SAMPLE_BAD_REF = JSON.stringify({
+  resourceType: 'Bundle',
+  type: 'collection',
+  entry: [
+    {
+      fullUrl: 'urn:uuid:11111111-1111-4111-8111-111111111111',
+      resource: {
+        resourceType: 'Patient',
+        id: '11111111-1111-4111-8111-111111111111',
+        meta: { profile: ['https://twcore.mohw.gov.tw/ig/twcore/StructureDefinition/Patient-twcore'] },
+        identifier: [{ use: 'official', type: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v2-0203', code: 'MR' }] }, system: 'https://example.org/mrn', value: 'B99901' }],
+        name: [{ use: 'usual', text: '王小明' }],
+        gender: 'male',
+        birthDate: '2000-02-01'
+      }
+    },
+    {
+      fullUrl: 'urn:uuid:44444444-4444-4444-8444-444444444444',
+      resource: {
+        resourceType: 'MedicationRequest',
+        id: '44444444-4444-4444-8444-444444444444',
+        meta: { profile: ['https://twcore.mohw.gov.tw/ig/twcore/StructureDefinition/MedicationRequest-twcore'] },
+        status: 'active',
+        intent: 'order',
+        medicationCodeableConcept: { coding: [{ system: 'http://www.whocc.no/atc', code: 'A10BA02', display: 'Metformin' }], text: 'Metformin' },
+        subject: { reference: 'urn:uuid:00000000-0000-4000-8000-000000000000' },
+        authoredOn: '2026-09-12'
+      }
+    }
+  ]
+}, null, 2);
+
+$('uploadBox').value = SAMPLE_OK;
+$('presetOk').onclick = () => { $('uploadBox').value = SAMPLE_OK; $('uploadResult').innerHTML = ''; };
+$('presetOkBundle').onclick = () => { $('uploadBox').value = SAMPLE_OK_BUNDLE; $('uploadResult').innerHTML = ''; };
+$('presetBadDate').onclick = () => { $('uploadBox').value = SAMPLE_BAD_DATE; $('uploadResult').innerHTML = ''; };
+$('presetBadProf').onclick = () => { $('uploadBox').value = SAMPLE_BAD_SECOND_PATIENT; $('uploadResult').innerHTML = ''; };
+$('presetBadGender').onclick = () => { $('uploadBox').value = SAMPLE_BAD_GENDER; $('uploadResult').innerHTML = ''; };
+$('presetBadRef').onclick = () => { $('uploadBox').value = SAMPLE_BAD_REF; $('uploadResult').innerHTML = ''; };
+
+$('filePicker').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    $('uploadBox').value = ev.target.result;
+    $('uploadResult').innerHTML = '';
+  };
+  reader.readAsText(file, 'utf-8');
+};
+
+$('btnValidateUpload').onclick = async () => {
+  const btn = $('btnValidateUpload');
+  btn.disabled = true;
+  btn.textContent = '檢查對錯中...';
+  try {
+    const res = await fetch(`${API_BASE}/api/validate-upload`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: $('uploadBox').value })
+    });
+    const data = await res.json();
+    const box = $('uploadResult');
+    const uidBadge = data.uploadId ? `<div class="uid-pill">追蹤編號 uploadId：${data.uploadId}</div>` : '';
+
+    if (!data.accepted) {
+      const reasonsHtml = (data.reasons || []).map(r => `<li>${r}</li>`).join('');
+      box.innerHTML = `<div class="alert red">
+        <b class="t">⛔ 檔案已整份攔截退回（HTTP ${data.httpStatus}｜${data.stage}）</b>
+        ${uidBadge}
+        <div style="margin-top:6px">偵測到 <b>${data.errorCount || (data.reasons || []).length}</b> 項錯誤，系統不寫入、不自動修改資料，退件明細如下：</div>
+        <ul style="margin:6px 0 0;padding-left:20px">${reasonsHtml}</ul>
+      </div>`;
+    } else {
+      const pt = data.patientSummary;
+      const countText = data.patientCount > 1 ? `（共 ${data.patientCount} 位病人全數通過）` : '';
+      box.innerHTML = `<div class="alert okbox">
+        <b class="t">✅ 檢核全數通過，已核准放行（${data.format}）${countText}</b>
+        ${uidBadge}
+        <div style="margin-top:6px">首筆病人：<b>${pt.name}</b>（病歷號 MRN：${pt.mrn || '已保留'}｜${pt.gender}｜出生日期 ${pt.birthDate}）已通過結構與參照檢核。</div>
+      </div>`;
+    }
+  } catch (err) {
+    $('uploadResult').innerHTML = `<div class="alert red"><b class="t">連線錯誤</b>無法連上後端驗證服務，請確認 Render 後端已啟動。</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '送出抓取並檢查對錯';
+  }
+};
 
 async function checkHealth() {
   const st = $('connStatus');
   st.className = 'lock';
-  st.textContent = '連線檢查中...';
+  st.textContent = '連線檢查中（若後端休眠約需 30 秒喚醒）...';
   try {
     const res = await fetch(`${API_BASE}/api/health`);
     if (!res.ok) throw new Error();
     st.className = 'conn-ok';
-    st.textContent = `● 已連線 (${API_BASE})`;
+    st.textContent = `● 已自動連線至雲端後端 (${API_BASE})`;
     return true;
   } catch {
     st.className = 'conn-bad';
-    st.textContent = `● 無法連線至 ${API_BASE}（請確認後端已啟動或網址正確）`;
+    st.textContent = `● 無法連線至 ${API_BASE}（請稍候再按重新測試連線）`;
     return false;
   }
 }
 
 $('saveApi').onclick = async () => {
-  API_BASE = ($('apiBase').value.trim() || 'http://localhost:3000').replace(/\/$/, '');
+  API_BASE = ($('apiBase').value.trim() || DEFAULT_RENDER_URL).replace(/\/$/, '');
   $('apiBase').value = API_BASE;
-  localStorage.setItem('FHIR_API_BASE', API_BASE);
   if (await checkHealth()) run();
 };
 
